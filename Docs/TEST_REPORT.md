@@ -1,5 +1,7 @@
 # Test report
 
+[English](TEST_REPORT.md) | [Русский](TEST_REPORT.ru.md)
+
 Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 
 ## Automated verification
@@ -46,7 +48,7 @@ correction engine.
 | Google Chrome | pass | temporary clipboard | Both directions, exact delimiter order, undo, and clipboard restoration |
 | Chrome password field | pass | none | Local `type=password` fixture remained `ghbdtn `; no correction |
 | Claude Desktop | pass | temporary clipboard | `ghbdtn → привет`; draft cleared after inspection |
-| Codex desktop | fix installed | temporary clipboard | AX-unavailable field fallback added; final morphology check requires owner typing because UI automation is blocked for Codex |
+| Codex desktop | pass | temporary clipboard | Owner confirmed `ecnfyjdb → установи` directly in the target editor |
 | Notes | not tested | — | No compatibility claim yet |
 
 Additional live checks:
@@ -61,6 +63,8 @@ Additional live checks:
   `ghbdtn `;
 - the morphology regression `ecnfyjdb → Установи` passed through the
   installed app in a live TextEdit document;
+- the owner confirmed `ecnfyjdb → установи` directly in the Codex desktop
+  input field;
 - a local Chrome secure-field page reported `UNCHANGED`;
 - the installed app is a 4.7 MB thin arm64 build, Apple Development signed,
   and passes strict deep signature verification;

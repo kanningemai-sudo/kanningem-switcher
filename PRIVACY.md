@@ -1,5 +1,7 @@
 # Privacy
 
+[English](PRIVACY.md) | [Русский](PRIVACY.ru.md)
+
 Kanningem Switcher is local-only software.
 
 - It has no networking code, telemetry, advertising, accounts, subscriptions,
@@ -22,3 +24,6 @@ Kanningem Switcher is local-only software.
 
 The app needs Accessibility and Input Monitoring solely to observe keyboard
 events, replace a mistyped word, and switch the active input source.
+
+For security properties and responsible reporting, see
+[SECURITY.md](SECURITY.md).

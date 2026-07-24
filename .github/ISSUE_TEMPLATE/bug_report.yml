@@ -1,0 +1,83 @@
+name: Bug report / Ошибка
+description: Report a reproducible problem / Сообщить о воспроизводимой проблеме
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. English and Russian are welcome.
+        Спасибо за сообщение. Можно писать на английском или русском.
+
+        Never include passwords, private messages, clipboard contents, tokens, or other sensitive data.
+        Не публикуйте пароли, приватные сообщения, содержимое clipboard, tokens и другие чувствительные данные.
+
+  - type: input
+    id: version
+    attributes:
+      label: Commit / Версия
+      description: Exact commit SHA from the build / Точный commit SHA сборки
+      placeholder: cc9a2e2795d7fd30db16bf05c32797b2551094aa
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / Среда
+      description: macOS version and Mac architecture / Версия macOS и архитектура Mac
+      placeholder: macOS 26.5.2, Apple Silicon
+    validations:
+      required: true
+
+  - type: input
+    id: application
+    attributes:
+      label: Application / Приложение
+      description: App name and bundle ID / Название и bundle ID
+      placeholder: TextEdit — com.apple.TextEdit
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction / Воспроизведение
+      description: Minimal non-sensitive steps / Минимальные шаги без приватных данных
+      placeholder: |
+        1. Select English input source
+        2. Type `ecnfyjdb` and Space
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result / Ожидаемый результат
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result / Фактический результат
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check / Проверка приватности
+      options:
+        - label: I removed all passwords and private text / Я удалил все пароли и приватный текст
+          required: true
+
+  - type: checkboxes
+    id: duplicate
+    attributes:
+      label: Existing issues / Существующие issues
+      options:
+        - label: I searched for an existing report / Я проверил существующие сообщения
+          required: true

@@ -1,5 +1,12 @@
 # Third-party notices
 
+[English](THIRD_PARTY_NOTICES.md) |
+[Русский](THIRD_PARTY_NOTICES.ru.md)
+
+This file records the authoritative source and license information. The
+Russian translation is provided for convenience and does not replace the
+original license texts.
+
 ## FrequencyWords content
 
 The files under `Sources/SwitcherCore/Resources/Frequency/` are derived from
