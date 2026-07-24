@@ -1,7 +1,11 @@
 # Security
 
-Please report security issues privately to the repository owner before filing
-a public issue.
+[English](SECURITY.md) | [Русский](SECURITY.ru.md)
+
+Please report security issues privately through
+[GitHub private vulnerability reporting](https://github.com/kanningemai-sudo/kanningem-switcher/security/advisories/new)
+before filing a public issue. Do not include passwords, private typed text, or
+other sensitive data in a public report.
 
 Security properties of the prototype:
 
@@ -28,3 +32,17 @@ fail-closed when focused-control metadata is unavailable.
 Chromium/Electron compatibility uses a temporary clipboard value. The original
 clipboard is restored only if no newer copy occurred, but local clipboard
 manager software may observe the transient corrected word.
+
+## Supported versions
+
+Kanningem Switcher is an early prototype. Security fixes are applied to the
+latest commit on `main`; older commits and locally modified builds are not
+supported.
+
+## What to include
+
+- macOS version and Mac architecture;
+- application and bundle identifier where the behavior occurred;
+- exact Kanningem Switcher commit;
+- reproducible steps with all secrets and private text removed;
+- expected and observed protection behavior.

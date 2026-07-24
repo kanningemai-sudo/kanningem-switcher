@@ -1,5 +1,7 @@
 # macOS API and dictionary recon
 
+[English](RECON.md) | [Русский](RECON.ru.md)
+
 Recon date: 2026-07-24. Local build environment: macOS 26.5.2, Xcode 26.2,
 Swift 6.2.3, Apple Silicon.
 

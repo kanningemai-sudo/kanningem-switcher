@@ -1,0 +1,48 @@
+name: Feature request / Предложение
+description: Suggest a focused improvement / Предложить сфокусированное улучшение
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English and Russian are welcome. Please explain the user problem before proposing an implementation.
+        Можно писать на английском или русском. Сначала опишите проблему пользователя, затем реализацию.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / Проблема
+      description: What workflow is difficult today? / Какой сценарий сейчас неудобен?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior / Предлагаемое поведение
+    validations:
+      required: true
+
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Privacy and security impact / Влияние на приватность и безопасность
+      description: Mention new data, permissions, persistence, network, or model use / Укажите новые данные, разрешения, хранение, сеть или модель
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / Альтернативы
+      description: Optional / Необязательно
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Project constraints / Ограничения проекта
+      options:
+        - label: The proposal can remain local-only and ad-free / Предложение может остаться локальным и без рекламы
+          required: true

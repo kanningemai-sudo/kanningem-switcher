@@ -1,5 +1,7 @@
 # Architecture
 
+[English](ARCHITECTURE.md) | [Русский](ARCHITECTURE.ru.md)
+
 ```text
 documented CGEvent Tap
         │
