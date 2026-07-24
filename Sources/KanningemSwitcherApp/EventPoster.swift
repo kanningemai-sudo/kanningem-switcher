@@ -2,6 +2,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import SwitcherCore
+import SwitcherLocalization
 
 struct DelimiterDescriptor {
   let keyCode: CGKeyCode
@@ -23,7 +24,7 @@ struct LastCorrection {
 final class EventPoster {
   static let syntheticMarker: Int64 = 0x4B_53_57_49_54_43_48
 
-  private(set) var lastDeliveryDescription = "доставка не запускалась"
+  private(set) var lastDeliveryMethod = DeliveryMethod.notStarted
   private let source = CGEventSource(stateID: .combinedSessionState)
   private let pasteboardInserter = PasteboardInserter()
   private var targetProcessIdentifier: pid_t?
@@ -89,17 +90,21 @@ final class EventPoster {
         }
       )
       if pasted {
-        lastDeliveryDescription =
-          "временный clipboard [\(bundleIdentifier)]"
+        lastDeliveryMethod = .temporaryClipboard(
+          bundleIdentifier: bundleIdentifier
+        )
         return
       }
-      lastDeliveryDescription =
-        "clipboard недоступен [\(bundleIdentifier)]"
+      lastDeliveryMethod = .clipboardUnavailable(
+        bundleIdentifier: bundleIdentifier
+      )
+      postText(text)
+      return
     }
 
-    if !lastDeliveryDescription.hasPrefix("clipboard недоступен") {
-      lastDeliveryDescription = "Unicode/PostToPid [\(bundleIdentifier)]"
-    }
+    lastDeliveryMethod = .unicodePostToPid(
+      bundleIdentifier: bundleIdentifier
+    )
     postText(text)
   }
 

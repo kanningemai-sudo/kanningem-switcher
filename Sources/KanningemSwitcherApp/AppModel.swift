@@ -2,9 +2,18 @@ import AppKit
 import Combine
 import Foundation
 import SwitcherCore
+import SwitcherLocalization
 
 @MainActor
 final class AppModel: ObservableObject {
+  @Published var language: AppLanguage {
+    didSet {
+      defaults.set(language.rawValue, forKey: Keys.language)
+      diagnosticsText = eventTapController.diagnosticsSnapshot().summary(
+        using: strings
+      )
+    }
+  }
   @Published var isEnabled: Bool {
     didSet {
       defaults.set(isEnabled, forKey: Keys.isEnabled)
@@ -17,14 +26,14 @@ final class AppModel: ObservableObject {
     }
   }
   @Published private(set) var permissions: PermissionStatus
-  @Published private(set) var statusMessage = "Инициализация…"
   @Published private(set) var correctionsCount: Int
-  @Published private(set) var lastCorrectionText = "Пока исправлений нет"
-  @Published private(set) var diagnosticsText = "Диагностика запускается…"
+  @Published private(set) var diagnosticsText: String
   @Published private(set) var userWords: [String]
   @Published private(set) var excludedBundleIDs: [String]
   @Published var newUserWord = ""
   @Published var newExcludedBundleID = ""
+  @Published private var status = Status.key(.initializing)
+  @Published private var latestCorrection: String?
 
   private let defaults = UserDefaults.standard
   private let permissionManager = PermissionManager()
@@ -50,13 +59,21 @@ final class AppModel: ObservableObject {
     }
     controller.statusHandler = { [weak self] message in
       Task { @MainActor in
-        self?.statusMessage = message
+        self?.status = .key(message)
       }
     }
     return controller
   }()
 
   init() {
+    let storedLanguage =
+      UserDefaults.standard.string(forKey: Keys.language)
+      .flatMap(AppLanguage.init(rawValue:)) ?? .system
+    language = storedLanguage
+    diagnosticsText = AppStrings(language: storedLanguage).text(
+      .diagnosticsStarting
+    )
+
     dictionaryStore = UserDictionaryStore()
     userWords = dictionaryStore.words.sorted()
 
@@ -88,7 +105,7 @@ final class AppModel: ObservableObject {
         lexicon: FrequencyLexicon(english: [:], russian: [:]),
         threshold: initialThreshold
       )
-      statusMessage = "Ошибка словаря: \(error.localizedDescription)"
+      status = .dictionaryLoadError(error.localizedDescription)
     }
 
     permissionTimer = Timer.scheduledTimer(
@@ -113,19 +130,34 @@ final class AppModel: ObservableObject {
     isEnabled && permissions.allGranted && eventTapController.isRunning
   }
 
+  var strings: AppStrings {
+    AppStrings(language: language)
+  }
+
+  var statusMessage: String {
+    status.message(using: strings)
+  }
+
+  var correctionsSummary: String {
+    strings.correctionsSummary(
+      count: correctionsCount,
+      latest: latestCorrection
+    )
+  }
+
   func requestAccessibility() {
     permissionManager.requestAccessibility()
-    statusMessage = "Подтвердите Accessibility в настройках macOS."
+    status = .key(.confirmAccessibility)
   }
 
   func requestInputMonitoring() {
     permissionManager.requestInputMonitoring()
-    statusMessage = "Подтвердите Input Monitoring в настройках macOS."
+    status = .key(.confirmInputMonitoring)
   }
 
   func requestEventPosting() {
     permissionManager.requestEventPosting()
-    statusMessage = "Подтвердите управление вводом в настройках macOS."
+    status = .key(.confirmEventPosting)
   }
 
   func openAccessibilitySettings() {
@@ -143,7 +175,7 @@ final class AppModel: ObservableObject {
       }
       newUserWord = ""
     } catch {
-      statusMessage = "Не удалось сохранить словарь: \(error.localizedDescription)"
+      status = .dictionarySaveError(error.localizedDescription)
     }
   }
 
@@ -152,7 +184,7 @@ final class AppModel: ObservableObject {
       try dictionaryStore.remove(word)
       userWords = dictionaryStore.words.sorted()
     } catch {
-      statusMessage = "Не удалось сохранить словарь: \(error.localizedDescription)"
+      status = .dictionarySaveError(error.localizedDescription)
     }
   }
 
@@ -179,7 +211,9 @@ final class AppModel: ObservableObject {
   }
 
   private func refreshPermissions() {
-    diagnosticsText = eventTapController.diagnosticsSnapshot().summary
+    diagnosticsText = eventTapController.diagnosticsSnapshot().summary(
+      using: strings
+    )
     defaults.set(diagnosticsText, forKey: Keys.runtimeDiagnostics)
 
     let newStatus = permissionManager.currentStatus()
@@ -193,12 +227,12 @@ final class AppModel: ObservableObject {
   private func applyRuntimeState() {
     guard isEnabled else {
       eventTapController.stop(reportStatus: false)
-      statusMessage = "Автокоррекция отключена пользователем."
+      status = .key(.autocorrectionDisabled)
       return
     }
     guard permissions.allGranted else {
       eventTapController.stop(reportStatus: false)
-      statusMessage = "Нужны разрешения Accessibility и Input Monitoring."
+      status = .key(.permissionsNeeded)
       return
     }
     _ = eventTapController.start()
@@ -207,8 +241,9 @@ final class AppModel: ObservableObject {
   private func recordCorrection(_ decision: CorrectionDecision) {
     correctionsCount += 1
     defaults.set(correctionsCount, forKey: Keys.correctionsCount)
-    lastCorrectionText = "\(decision.original) → \(decision.replacement)"
-    statusMessage = "Исправлено: \(lastCorrectionText)"
+    let correction = "\(decision.original) → \(decision.replacement)"
+    latestCorrection = correction
+    status = .corrected(correction)
   }
 
   private func persistExclusions() {
@@ -216,11 +251,32 @@ final class AppModel: ObservableObject {
   }
 
   private enum Keys {
+    static let language = "language"
     static let isEnabled = "isEnabled"
     static let threshold = "threshold"
     static let correctionsCount = "correctionsCount"
     static let excludedBundleIDs = "excludedBundleIDs"
     static let runtimeDiagnostics = "runtimeDiagnostics"
+  }
+
+  private enum Status {
+    case key(AppStringKey)
+    case corrected(String)
+    case dictionaryLoadError(String)
+    case dictionarySaveError(String)
+
+    func message(using strings: AppStrings) -> String {
+      switch self {
+      case .key(let key):
+        return strings.text(key)
+      case .corrected(let correction):
+        return strings.correctedStatus(correction)
+      case .dictionaryLoadError(let detail):
+        return strings.dictionaryLoadError(detail)
+      case .dictionarySaveError(let detail):
+        return strings.dictionarySaveError(detail)
+      }
+    }
   }
 
   private static let defaultExcludedBundleIDs = [

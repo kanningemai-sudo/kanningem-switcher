@@ -6,7 +6,7 @@ Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 
 ## Automated verification
 
-- Swift core test suites: 20 tests in 5 suites, passing.
+- Swift core and localization suites: 25 tests in 6 suites, passing.
 - Required mappings: `ghbdtn → привет`, `руддщ → hello`,
   `Штзге → Input`, `Ыщгксу → Source`.
 - AI/development mappings: `пзе → gpt`, `сдфгву → claude`,
@@ -24,7 +24,11 @@ Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 - Runtime resources: English/Russian frequency files, the Russian Hunspell
   dictionary/affix rules, their BSD license, and technical vocabulary are
   sealed inside the signed app bundle.
-- Installed build: `/Applications/KanningemSwitcher.app`, 4.7 MB, launches.
+- Localization completeness: every typed string key is non-empty in English
+  and Russian; dynamic status, error, delivery, and diagnostic messages are
+  covered.
+- Installed build: version 0.2.0 (build 2) at
+  `/Applications/KanningemSwitcher.app`, 4.8 MB, launches.
 
 ## UI smoke test
 
@@ -33,6 +37,12 @@ Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 - Accessibility, Input Monitoring, and Event Posting controls are present.
 - Behavior, confidence threshold, undo shortcut, user dictionary, exclusions,
   and privacy copy are visible.
+- System, English, and Russian can be selected from both the settings header
+  and menu-bar panel; the selected mode updates observed SwiftUI text without
+  restarting.
+- Installed-runtime persistence smoke test: explicit English produced English
+  diagnostics after relaunch, explicit Russian produced Russian diagnostics,
+  and restoring System mode followed the Russian macOS preference.
 
 ## Live application matrix
 
@@ -66,9 +76,10 @@ Additional live checks:
 - the owner confirmed `ecnfyjdb → установи` directly in the Codex desktop
   input field;
 - a local Chrome secure-field page reported `UNCHANGED`;
-- the installed app is a 4.7 MB thin arm64 build, Apple Development signed,
+- the installed app is a 4.8 MB thin arm64 build, Apple Development signed,
   and passes strict deep signature verification;
 - no network sockets were open for the running process.
 
 Observed runtime footprint after loading the full Russian morphology layer was
-approximately 101 MB RSS. No local model is bundled or loaded.
+approximately 145 MB RSS in the latest 0.2.0 smoke run. No local model is
+bundled or loaded.

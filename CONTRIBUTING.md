@@ -66,6 +66,10 @@ Add regression tests for scoring, layout conversion, buffering, morphology, or
 event behavior whenever possible. Do not weaken secure-field fail-closed
 behavior to make a compatibility test pass.
 
+User-visible strings must use the typed keys in `SwitcherLocalization`.
+Update both English and Russian values and keep the completeness test passing;
+do not add language-specific logic to the event-tap or scoring engine.
+
 ## Dictionaries and licenses
 
 Every new dictionary or corpus must have:

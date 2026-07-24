@@ -1,4 +1,5 @@
 import AppKit
+import Foundation
 import SwiftUI
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -18,6 +19,10 @@ struct KanningemSwitcherApp: App {
   var body: some Scene {
     WindowGroup("Kanningem Switcher", id: "main") {
       SettingsView(model: model)
+        .environment(
+          \.locale,
+          Locale(identifier: model.strings.localeIdentifier)
+        )
     }
     .windowResizability(.contentSize)
 
@@ -28,6 +33,10 @@ struct KanningemSwitcherApp: App {
         : "keyboard"
     ) {
       MenuContentView(model: model)
+        .environment(
+          \.locale,
+          Locale(identifier: model.strings.localeIdentifier)
+        )
     }
     .menuBarExtraStyle(.window)
   }

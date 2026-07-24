@@ -6,7 +6,13 @@ All notable project changes are recorded here. Dates use `YYYY-MM-DD`.
 
 ## Unreleased
 
-- No unreleased user-visible changes.
+### Added
+
+- switchable System, English, and Russian application interface;
+- instant language switching from both the settings window and menu-bar panel;
+- persisted language preference and localized runtime status, permissions,
+  diagnostics, errors, onboarding, settings, and menu commands;
+- localization completeness and dynamic-message tests.
 
 ## 2026-07-24
 

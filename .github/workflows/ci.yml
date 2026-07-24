@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Swift checks
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Swift version
+        run: swift --version
+
+      - name: Check formatting
+        run: swift format lint --strict --recursive Package.swift Sources Tests Scripts
+
+      - name: Check whitespace
+        run: git diff --check
+
+      - name: Run release tests
+        run: swift test -c release
+
+      - name: Build application bundle
+        run: Scripts/build-app.sh release
+
+      - name: Verify application signature
+        run: codesign --verify --deep --strict --verbose=2 dist/KanningemSwitcher.app

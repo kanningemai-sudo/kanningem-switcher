@@ -1,7 +1,12 @@
 import SwiftUI
+import SwitcherLocalization
 
 struct SettingsView: View {
   @ObservedObject var model: AppModel
+
+  private var strings: AppStrings {
+    model.strings
+  }
 
   var body: some View {
     ScrollView {
@@ -15,7 +20,7 @@ struct SettingsView: View {
       }
       .padding(24)
     }
-    .frame(width: 620, height: 720)
+    .frame(width: 660, height: 760)
   }
 
   private var header: some View {
@@ -27,13 +32,31 @@ struct SettingsView: View {
         VStack(alignment: .leading) {
           Text("Kanningem Switcher")
             .font(.title.bold())
-          Text("Локальная автоматическая коррекция RU ↔ EN")
+          Text(strings.text(.subtitle))
             .foregroundStyle(.secondary)
         }
         Spacer()
-        Toggle("Включено", isOn: $model.isEnabled)
-          .toggleStyle(.switch)
-          .labelsHidden()
+        VStack(alignment: .trailing, spacing: 8) {
+          HStack(spacing: 8) {
+            Text(strings.text(.interfaceLanguage))
+              .font(.caption)
+              .foregroundStyle(.secondary)
+            Picker(
+              strings.text(.interfaceLanguage),
+              selection: $model.language
+            ) {
+              ForEach(AppLanguage.allCases) { language in
+                Text(strings.languageName(language))
+                  .tag(language)
+              }
+            }
+            .labelsHidden()
+            .frame(width: 125)
+          }
+          Toggle(strings.text(.enabled), isOn: $model.isEnabled)
+            .toggleStyle(.switch)
+            .labelsHidden()
+        }
       }
       Label(
         model.statusMessage,
@@ -46,44 +69,44 @@ struct SettingsView: View {
   }
 
   private var permissionSection: some View {
-    GroupBox("1. Разрешения macOS") {
+    GroupBox(strings.text(.macOSPermissions)) {
       VStack(alignment: .leading, spacing: 12) {
-        Text(
-          "Приложению нужны только системные разрешения для чтения "
-            + "клавиатуры и безопасной замены ошибочного слова."
-        )
-        .font(.callout)
-        .foregroundStyle(.secondary)
+        Text(strings.text(.permissionsExplanation))
+          .font(.callout)
+          .foregroundStyle(.secondary)
 
         PermissionRow(
-          title: "Accessibility",
+          title: strings.text(.accessibility),
           isGranted: model.permissions.accessibility,
-          requestTitle: "Запросить"
+          requestTitle: strings.text(.request),
+          grantedTitle: strings.text(.granted)
         ) {
           model.requestAccessibility()
         }
 
         PermissionRow(
-          title: "Input Monitoring",
+          title: strings.text(.inputMonitoring),
           isGranted: model.permissions.inputMonitoring,
-          requestTitle: "Запросить"
+          requestTitle: strings.text(.request),
+          grantedTitle: strings.text(.granted)
         ) {
           model.requestInputMonitoring()
         }
 
         PermissionRow(
-          title: "Event Posting",
+          title: strings.text(.eventPosting),
           isGranted: model.permissions.eventPosting,
-          requestTitle: "Запросить"
+          requestTitle: strings.text(.request),
+          grantedTitle: strings.text(.granted)
         ) {
           model.requestEventPosting()
         }
 
         HStack {
-          Button("Открыть Accessibility") {
+          Button(strings.text(.openAccessibility)) {
             model.openAccessibilitySettings()
           }
-          Button("Открыть Input Monitoring") {
+          Button(strings.text(.openInputMonitoring)) {
             model.openInputMonitoringSettings()
           }
         }
@@ -93,20 +116,20 @@ struct SettingsView: View {
   }
 
   private var behaviorSection: some View {
-    GroupBox("2. Поведение") {
+    GroupBox(strings.text(.behavior)) {
       VStack(alignment: .leading, spacing: 10) {
-        Toggle("Автоматическая коррекция", isOn: $model.isEnabled)
+        Toggle(strings.text(.automaticCorrection), isOn: $model.isEnabled)
         HStack {
-          Text("Порог уверенности")
+          Text(strings.text(.confidenceThreshold))
           Slider(value: $model.threshold, in: 0.5...8, step: 0.5)
           Text(model.threshold.formatted(.number.precision(.fractionLength(1))))
             .monospacedDigit()
             .frame(width: 30)
         }
-        Text("Undo последней коррекции: ⌥⌘Z (в течение 15 секунд)")
+        Text(strings.text(.undoHint))
           .font(.callout)
           .foregroundStyle(.secondary)
-        Text("Исправлений: \(model.correctionsCount). \(model.lastCorrectionText)")
+        Text(model.correctionsSummary)
           .font(.callout)
         Text(model.diagnosticsText)
           .font(.system(.caption, design: .monospaced))
@@ -118,24 +141,24 @@ struct SettingsView: View {
   }
 
   private var userDictionarySection: some View {
-    GroupBox("3. Пользовательский словарь") {
+    GroupBox(strings.text(.userDictionary)) {
       VStack(alignment: .leading, spacing: 10) {
-        Text(
-          "Добавленные слова считаются правильными и никогда не "
-            + "исправляются. Они хранятся только на этом Mac."
-        )
-        .font(.callout)
-        .foregroundStyle(.secondary)
+        Text(strings.text(.userDictionaryExplanation))
+          .font(.callout)
+          .foregroundStyle(.secondary)
         HStack {
-          TextField("Например: RainBrain", text: $model.newUserWord)
-            .onSubmit { model.addUserWord() }
-          Button("Добавить") {
+          TextField(
+            strings.text(.userWordPlaceholder),
+            text: $model.newUserWord
+          )
+          .onSubmit { model.addUserWord() }
+          Button(strings.text(.add)) {
             model.addUserWord()
           }
         }
         FlowList(
           items: model.userWords,
-          emptyText: "Пользовательский словарь пока пуст",
+          emptyText: strings.text(.emptyUserDictionary),
           onRemove: model.removeUserWord
         )
       }
@@ -144,27 +167,24 @@ struct SettingsView: View {
   }
 
   private var exclusionsSection: some View {
-    GroupBox("4. Исключения приложений") {
+    GroupBox(strings.text(.applicationExclusions)) {
       VStack(alignment: .leading, spacing: 10) {
-        Text(
-          "В исключённых приложениях ввод не буферизуется. "
-            + "Менеджеры паролей уже добавлены по умолчанию."
-        )
-        .font(.callout)
-        .foregroundStyle(.secondary)
+        Text(strings.text(.exclusionsExplanation))
+          .font(.callout)
+          .foregroundStyle(.secondary)
         HStack {
           TextField(
-            "Bundle ID, например com.example.app",
+            strings.text(.bundleIdentifierPlaceholder),
             text: $model.newExcludedBundleID
           )
           .onSubmit { model.addExcludedBundleID() }
-          Button("Добавить") {
+          Button(strings.text(.add)) {
             model.addExcludedBundleID()
           }
         }
         FlowList(
           items: model.excludedBundleIDs,
-          emptyText: "Исключений нет",
+          emptyText: strings.text(.emptyExclusions),
           onRemove: model.removeExcludedBundleID
         )
       }
@@ -173,16 +193,11 @@ struct SettingsView: View {
   }
 
   private var privacySection: some View {
-    GroupBox("Приватность") {
-      Text(
-        "Никакой сети, телеметрии, рекламы и подписок. "
-          + "Русский словарь и морфологические правила встроены. "
-          + "В памяти находится только текущее слово (до 64 символов); "
-          + "защищённые поля и исключённые приложения пропускаются."
-      )
-      .font(.callout)
-      .foregroundStyle(.secondary)
-      .padding(8)
+    GroupBox(strings.text(.privacy)) {
+      Text(strings.text(.privacyExplanation))
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .padding(8)
     }
   }
 }
@@ -191,6 +206,7 @@ private struct PermissionRow: View {
   let title: String
   let isGranted: Bool
   let requestTitle: String
+  let grantedTitle: String
   let action: () -> Void
 
   var body: some View {
@@ -200,7 +216,7 @@ private struct PermissionRow: View {
       Text(title)
       Spacer()
       if isGranted {
-        Text("Разрешено")
+        Text(grantedTitle)
           .foregroundStyle(.secondary)
       } else {
         Button(requestTitle, action: action)
@@ -251,6 +267,10 @@ struct MenuContentView: View {
   @ObservedObject var model: AppModel
   @Environment(\.openWindow) private var openWindow
 
+  private var strings: AppStrings {
+    model.strings
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
@@ -266,8 +286,18 @@ struct MenuContentView: View {
       Text(model.statusMessage)
         .font(.caption)
         .foregroundStyle(.secondary)
-      Toggle("Автокоррекция", isOn: $model.isEnabled)
-      Text("⌥⌘Z — отменить последнее исправление")
+      Toggle(strings.text(.menuAutocorrection), isOn: $model.isEnabled)
+      Picker(
+        strings.text(.interfaceLanguage),
+        selection: $model.language
+      ) {
+        ForEach(AppLanguage.allCases) { language in
+          Text(strings.languageName(language))
+            .tag(language)
+        }
+      }
+      .pickerStyle(.menu)
+      Text(strings.text(.menuUndo))
         .font(.caption)
         .foregroundStyle(.secondary)
       Divider()
@@ -275,9 +305,9 @@ struct MenuContentView: View {
         openWindow(id: "main")
         NSApplication.shared.activate(ignoringOtherApps: true)
       } label: {
-        Label("Настройки…", systemImage: "gear")
+        Label(strings.text(.settings), systemImage: "gear")
       }
-      Button("Завершить Kanningem Switcher") {
+      Button(strings.text(.quit)) {
         model.quit()
       }
     }

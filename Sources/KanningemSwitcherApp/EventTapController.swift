@@ -2,6 +2,7 @@ import AppKit
 import CoreGraphics
 import Foundation
 import SwitcherCore
+import SwitcherLocalization
 
 struct EventTapDiagnostics {
   let physicalEvents: Int
@@ -12,14 +13,20 @@ struct EventTapDiagnostics {
   let correctionEvents: Int
   let disableEvents: Int
   let focusIsProtected: Bool
-  let deliveryDescription: String
+  let deliveryMethod: DeliveryMethod
 
-  var summary: String {
-    "Ввод: \(physicalEvents), буфер: \(bufferedFragments), границы: \(delimiterEvents), "
-      + "исправления: \(correctionEvents), защищено: \(protectedEvents), "
-      + "исключено: \(excludedEvents), перезапуски: \(disableEvents), "
-      + "поле: \(focusIsProtected ? "защищённое" : "обычное"), "
-      + "доставка: \(deliveryDescription)"
+  func summary(using strings: AppStrings) -> String {
+    strings.diagnostics(
+      physicalEvents: physicalEvents,
+      bufferedFragments: bufferedFragments,
+      delimiterEvents: delimiterEvents,
+      correctionEvents: correctionEvents,
+      protectedEvents: protectedEvents,
+      excludedEvents: excludedEvents,
+      disableEvents: disableEvents,
+      focusIsProtected: focusIsProtected,
+      deliveryMethod: deliveryMethod
+    )
   }
 }
 
@@ -28,7 +35,7 @@ final class EventTapController {
   var excludedBundleIDsProvider: () -> Set<String> = { [] }
   var thresholdProvider: () -> Double = { 2.0 }
   var correctionHandler: (CorrectionDecision) -> Void = { _ in }
-  var statusHandler: (String) -> Void = { _ in }
+  var statusHandler: (AppStringKey) -> Void = { _ in }
 
   private let engine: CorrectionEngine
   private let focusMonitor: FocusSafetyMonitor
@@ -77,7 +84,7 @@ final class EventTapController {
       correctionEvents: correctionEvents,
       disableEvents: disableEvents,
       focusIsProtected: focusMonitor.isProtected(),
-      deliveryDescription: poster.lastDeliveryDescription
+      deliveryMethod: poster.lastDeliveryMethod
     )
   }
 
@@ -113,7 +120,7 @@ final class EventTapController {
         userInfo: Unmanaged.passUnretained(self).toOpaque()
       )
     else {
-      statusHandler("Не удалось создать Event Tap: проверьте разрешения macOS.")
+      statusHandler(.eventTapCreationFailed)
       return false
     }
 
@@ -123,7 +130,7 @@ final class EventTapController {
     eventTap = tap
     runLoopSource = source
     focusMonitor.start()
-    statusHandler("Автокоррекция активна.")
+    statusHandler(.autocorrectionActive)
     return true
   }
 
@@ -139,7 +146,7 @@ final class EventTapController {
     focusMonitor.stop()
     wordBuffer.reset()
     if reportStatus {
-      statusHandler("Автокоррекция приостановлена.")
+      statusHandler(.autocorrectionPaused)
     }
   }
 
@@ -280,7 +287,7 @@ final class EventTapController {
         lastCorrection.decision.sourceLanguage
       )
       self.stabilizeInputSource(lastCorrection.decision.sourceLanguage)
-      self.statusHandler("Последняя автокоррекция отменена.")
+      self.statusHandler(.lastCorrectionUndone)
     }
     return true
   }

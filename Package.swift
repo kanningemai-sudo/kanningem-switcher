@@ -9,6 +9,7 @@ let package = Package(
   ],
   products: [
     .library(name: "SwitcherCore", targets: ["SwitcherCore"]),
+    .library(name: "SwitcherLocalization", targets: ["SwitcherLocalization"]),
     .executable(name: "KanningemSwitcher", targets: ["KanningemSwitcherApp"]),
   ],
   targets: [
@@ -18,9 +19,10 @@ let package = Package(
         .process("Resources")
       ]
     ),
+    .target(name: "SwitcherLocalization"),
     .executableTarget(
       name: "KanningemSwitcherApp",
-      dependencies: ["SwitcherCore"],
+      dependencies: ["SwitcherCore", "SwitcherLocalization"],
       linkerSettings: [
         .linkedFramework("AppKit"),
         .linkedFramework("ApplicationServices"),
@@ -31,6 +33,10 @@ let package = Package(
     .testTarget(
       name: "SwitcherCoreTests",
       dependencies: ["SwitcherCore"]
+    ),
+    .testTarget(
+      name: "SwitcherLocalizationTests",
+      dependencies: ["SwitcherLocalization"]
     ),
   ],
   swiftLanguageModes: [.v5]
