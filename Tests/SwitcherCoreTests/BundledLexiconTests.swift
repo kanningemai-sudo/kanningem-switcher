@@ -23,4 +23,54 @@ struct BundledLexiconTests {
     #expect(engine.decision(for: "DeepSeek") == nil)
     #expect(engine.decision(for: "RainBrain") == nil)
   }
+
+  @Test func bundledRussianMorphologyRecognizesCasesNumbersAndGenders() throws {
+    let engine = CorrectionEngine(lexicon: try FrequencyLexicon.bundled())
+    let mapper = KeyboardLayoutMapper()
+    let forms = [
+      "книгой",
+      "книгами",
+      "проекту",
+      "проектами",
+      "словарём",
+      "словарях",
+      "русского",
+      "русскому",
+      "русскими",
+      "новая",
+      "нового",
+      "новыми",
+    ]
+
+    for form in forms {
+      let wrongLayout = try #require(mapper.convert(form, from: .russian))
+      #expect(engine.decision(for: wrongLayout)?.replacement == form)
+      #expect(engine.decision(for: form) == nil)
+    }
+  }
+
+  @Test func bundledRussianMorphologyRecognizesVerbTensesPersonsAndImperatives() throws {
+    let engine = CorrectionEngine(lexicon: try FrequencyLexicon.bundled())
+    let mapper = KeyboardLayoutMapper()
+    let forms = [
+      "установи",
+      "установил",
+      "установила",
+      "установишь",
+      "установит",
+      "проверил",
+      "проверила",
+      "проверишь",
+      "обновляли",
+      "обновляешь",
+      "запускайте",
+      "работаем",
+    ]
+
+    for form in forms {
+      let wrongLayout = try #require(mapper.convert(form, from: .russian))
+      #expect(engine.decision(for: wrongLayout)?.replacement == form)
+      #expect(engine.decision(for: form) == nil)
+    }
+  }
 }

@@ -65,6 +65,8 @@ public final class CorrectionEngine: @unchecked Sendable {
       reason = "candidate is in the user dictionary"
     } else if candidateScore.isTechnical {
       reason = "candidate is in the technical dictionary"
+    } else if candidateScore.isMorphological {
+      reason = "candidate is recognized by the Russian morphology dictionary"
     } else {
       reason = "candidate has a substantially higher frequency score"
     }

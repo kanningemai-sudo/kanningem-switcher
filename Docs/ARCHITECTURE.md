@@ -12,7 +12,8 @@ documented CGEvent Tap
                  ▼
         deterministic RU ↔ EN map
                  │
-        frequency + technical + user score
+        frequency + RU morphology
+        + technical + user score
                  │ confidence threshold
                  ▼
         suppress delimiter event
@@ -33,15 +34,26 @@ documented CGEvent Tap
 - Compatibility paste: transient corrected word only; full clipboard snapshot
   is restored after 0.5 seconds unless the user copied newer content.
 - Network: absent.
-- Third-party data: two attributed CC BY-SA frequency subsets in an isolated
-  Swift resource bundle.
+- Third-party data: two attributed CC BY-SA frequency subsets and an
+  attributed BSD-3-Clause Russian Hunspell dictionary in an isolated Swift
+  resource bundle.
 
 ## Scoring
 
 The converted candidate must be recognized by a bundled frequency list, the
-technical vocabulary, or the user dictionary. Correct technical/user words are
-never changed. A recognized original raises the required advantage to limit
-false positives. The threshold is user-adjustable.
+Russian morphology dictionary, the technical vocabulary, or the user
+dictionary. Correct technical/user words are never changed. A recognized
+original raises the required advantage to limit false positives. The threshold
+is user-adjustable.
+
+## Russian morphology
+
+The bundled Hunspell data contains 146,269 dictionary entries and 1,581 suffix
+transformations across 25 rule classes. The recognizer keeps the sorted
+dictionary bases and reverses only suffix rules whose final character can
+match the current candidate. It does not expand every possible word form at
+startup. This recognizes cases, numbers, adjective genders, verb persons,
+tenses, and imperatives with bounded per-word work and no model.
 
 ## Undo
 
