@@ -50,4 +50,5 @@ public struct LexiconScore: Equatable, Sendable {
   public let frequency: Int
   public let isTechnical: Bool
   public let isUserWord: Bool
+  public let isMorphological: Bool
 }

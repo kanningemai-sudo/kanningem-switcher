@@ -45,18 +45,27 @@ and memory cost low.
 
 Source: https://github.com/hermitdave/FrequencyWords
 
-Hunspell sources were also reviewed. The normalized `wooorm/dictionaries`
-catalog identifies Russian data as BSD-3-Clause and English as MIT AND BSD.
-They are suitable for a later full spelling layer but are not needed to prove
-the event-to-correction path.
+The Russian Hunspell package from the normalized `wooorm/dictionaries`
+catalog is bundled at revision
+`8cfea406b505e4d7df52d5a19bce525df98c54ab`. It contains 146,269 dictionary
+entries plus suffix rules for Russian inflection. The dictionary and affix
+files are BSD-3-Clause; the original copyright and license are included in the
+app resource bundle.
 
-Source: https://github.com/wooorm/dictionaries
+Source: https://github.com/wooorm/dictionaries/tree/main/dictionaries/ru
+
+The source uses single-character flags and suffix rules only. Kanningem
+Switcher therefore performs reverse suffix recognition against sorted
+dictionary bases instead of pre-generating all forms. This covers noun cases
+and numbers, adjective gender/case/number, and verb person/tense/imperative
+forms without a local model or a large expanded in-memory set.
 
 OpenCorpora is useful for future Russian morphology, but its CC BY-SA 3.0 data
 would need its own attribution/share-alike boundary. It is not bundled now.
 
 ## Deliberately deferred
 
-A tiny local LLM may later be offered as an opt-in ambiguity resolver. It must
-never receive every keystroke, must have a strict memory/time budget, and must
-not be required for offline deterministic correction.
+A tiny local LLM may later be offered as an opt-in ambiguity resolver. It is
+not needed for Russian morphology. It must never receive every keystroke, must
+have a strict memory/time budget, and must not be required for offline
+deterministic correction.

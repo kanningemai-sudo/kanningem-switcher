@@ -4,11 +4,14 @@ Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 
 ## Automated verification
 
-- Swift core test suites: 18 tests in 5 suites, passing.
+- Swift core test suites: 20 tests in 5 suites, passing.
 - Required mappings: `ghbdtn → привет`, `руддщ → hello`,
   `Штзге → Input`, `Ыщгксу → Source`.
 - AI/development mappings: `пзе → gpt`, `сдфгву → claude`,
   `сщву → code`.
+- Russian morphology: noun/adjective cases, numbers, and genders; verb
+  persons, past/present/future forms, and imperatives. The reported failure
+  `ecnfyjdb → установи` is covered by a regression test.
 - Correct and protected words: unchanged.
 - User dictionary: protects original words and recognizes mapped candidates.
 - Unknown-to-unknown text: unchanged.
@@ -16,9 +19,10 @@ Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 - Release build: thin arm64 Mach-O.
 - App bundle: available Apple Development identity is preferred; ad-hoc is the
   fallback. Strict deep signature verification passes.
-- Runtime resources: English/Russian frequency files and technical vocabulary
-  are sealed inside the signed app bundle.
-- Installed build: `/Applications/KanningemSwitcher.app`, 1.1 MB, launches.
+- Runtime resources: English/Russian frequency files, the Russian Hunspell
+  dictionary/affix rules, their BSD license, and technical vocabulary are
+  sealed inside the signed app bundle.
+- Installed build: `/Applications/KanningemSwitcher.app`, 4.7 MB, launches.
 
 ## UI smoke test
 
@@ -42,7 +46,7 @@ correction engine.
 | Google Chrome | pass | temporary clipboard | Both directions, exact delimiter order, undo, and clipboard restoration |
 | Chrome password field | pass | none | Local `type=password` fixture remained `ghbdtn `; no correction |
 | Claude Desktop | pass | temporary clipboard | `ghbdtn → привет`; draft cleared after inspection |
-| Codex desktop | fix installed | temporary clipboard | AX-unavailable field fallback added; awaiting final owner typing check |
+| Codex desktop | fix installed | temporary clipboard | AX-unavailable field fallback added; final morphology check requires owner typing because UI automation is blocked for Codex |
 | Notes | not tested | — | No compatibility claim yet |
 
 Additional live checks:
@@ -55,10 +59,12 @@ Additional live checks:
 - synthetic events did not recurse;
 - Chrome standard field produced exact `привет `, `hello `, and undo
   `ghbdtn `;
+- the morphology regression `ecnfyjdb → Установи` passed through the
+  installed app in a live TextEdit document;
 - a local Chrome secure-field page reported `UNCHANGED`;
-- the installed executable is arm64, 1.2 MB, Apple Development signed, and
-  passes strict deep signature verification;
+- the installed app is a 4.7 MB thin arm64 build, Apple Development signed,
+  and passes strict deep signature verification;
 - no network sockets were open for the running process.
 
-Observed runtime footprint for the SwiftUI prototype was approximately 95 MB
-RSS. No local model is bundled or loaded.
+Observed runtime footprint after loading the full Russian morphology layer was
+approximately 101 MB RSS. No local model is bundled or loaded.

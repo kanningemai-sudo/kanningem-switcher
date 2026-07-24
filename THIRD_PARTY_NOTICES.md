@@ -19,11 +19,19 @@ License: https://creativecommons.org/licenses/by-sa/4.0/
 
 No FrequencyWords program code is included.
 
-## Evaluated but not bundled
+## Russian Hunspell dictionary
 
-- `wooorm/dictionaries` English Hunspell data: MIT AND BSD.
-- `wooorm/dictionaries` Russian Hunspell data: BSD-3-Clause.
-- OpenCorpora data: CC BY-SA 3.0.
+The files under `Sources/SwitcherCore/Resources/RussianMorphology/` are copied
+from:
 
-These sources are documented for future expansion but are not part of the
-current binary.
+- https://github.com/wooorm/dictionaries/tree/main/dictionaries/ru
+- source revision: `8cfea406b505e4d7df52d5a19bce525df98c54ab`
+- upstream source: LibreOffice Russian spelling dictionary
+
+The `index.dic` and `index.aff` files are BSD-3-Clause and are not covered by
+this repository's MIT license. Their complete copyright notice, redistribution
+terms, and disclaimer are bundled beside them in
+`LICENSE-BSD-3-Clause.txt` and reproduced inside the signed app bundle.
+
+No Hunspell program code is included. Kanningem Switcher's Swift affix
+recognizer is original MIT-licensed code.

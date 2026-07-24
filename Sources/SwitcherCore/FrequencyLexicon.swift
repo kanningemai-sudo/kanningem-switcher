@@ -3,17 +3,20 @@ import Foundation
 public final class FrequencyLexicon: @unchecked Sendable {
   private let frequencies: [InputLanguage: [String: Int]]
   private let technicalWords: Set<String>
+  private let russianMorphology: RussianMorphologyLexicon?
 
   public init(
     english: [String: Int],
     russian: [String: Int],
-    technicalWords: Set<String> = []
+    technicalWords: Set<String> = [],
+    russianMorphology: RussianMorphologyLexicon? = nil
   ) {
     frequencies = [
       .english: english,
       .russian: russian,
     ]
     self.technicalWords = Set(technicalWords.map(Self.normalize))
+    self.russianMorphology = russianMorphology
   }
 
   public static func bundled() throws -> FrequencyLexicon {
@@ -42,6 +45,18 @@ public final class FrequencyLexicon: @unchecked Sendable {
         in: resourceBundle,
         forResource: "technical_words",
         withExtension: "txt"
+      ),
+      let russianDictionaryURL = resourceURL(
+        in: resourceBundle,
+        forResource: "index",
+        withExtension: "dic",
+        subdirectory: "RussianMorphology"
+      ),
+      let russianAffixURL = resourceURL(
+        in: resourceBundle,
+        forResource: "index",
+        withExtension: "aff",
+        subdirectory: "RussianMorphology"
       )
     else {
       throw LexiconError.missingBundledResources
@@ -50,19 +65,24 @@ public final class FrequencyLexicon: @unchecked Sendable {
     return FrequencyLexicon(
       english: try loadFrequencyFile(englishURL),
       russian: try loadFrequencyFile(russianURL),
-      technicalWords: try loadWordFile(technicalURL)
+      technicalWords: try loadWordFile(technicalURL),
+      russianMorphology: try RussianMorphologyLexicon(
+        dictionaryURL: russianDictionaryURL,
+        affixURL: russianAffixURL
+      )
     )
   }
 
   private static func resourceURL(
     in bundle: Bundle,
     forResource name: String,
-    withExtension fileExtension: String
+    withExtension fileExtension: String,
+    subdirectory: String = "Frequency"
   ) -> URL? {
     bundle.url(
       forResource: name,
       withExtension: fileExtension,
-      subdirectory: "Frequency"
+      subdirectory: subdirectory
     ) ?? bundle.url(forResource: name, withExtension: fileExtension)
   }
 
@@ -84,6 +104,8 @@ public final class FrequencyLexicon: @unchecked Sendable {
     let isTechnical = technicalWords.contains(normalized)
     let normalizedUserWords = Set(userWords.map(Self.normalize))
     let isUserWord = normalizedUserWords.contains(normalized)
+    let isMorphological =
+      language == .russian && russianMorphology?.contains(normalized) == true
 
     var score = 0.0
     if frequency > 0 {
@@ -95,13 +117,17 @@ public final class FrequencyLexicon: @unchecked Sendable {
     if isUserWord {
       score += 45.0
     }
+    if isMorphological {
+      score = max(score, 12.0)
+    }
 
     return LexiconScore(
       score: score,
-      recognized: frequency > 0 || isTechnical || isUserWord,
+      recognized: frequency > 0 || isTechnical || isUserWord || isMorphological,
       frequency: frequency,
       isTechnical: isTechnical,
-      isUserWord: isUserWord
+      isUserWord: isUserWord,
+      isMorphological: isMorphological
     )
   }
 

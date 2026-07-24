@@ -18,6 +18,8 @@ ghbdtn        → привет
 - global keyboard observation with a documented Quartz Event Tap;
 - deterministic Russian/English QWERTY ↔ ЙЦУКЕН mapping;
 - bundled 20k English and Russian frequency tables;
+- bundled 146k-entry Russian Hunspell dictionary with suffix morphology for
+  cases, numbers, genders, verb persons, tenses, and imperatives;
 - protected AI/LLM/development vocabulary;
 - persistent user dictionary;
 - default and user-managed application exclusions;
@@ -90,7 +92,8 @@ swift test
 ```
 
 Core tests require no Accessibility permission and cover mapping, scoring,
-technical/user dictionaries, false-positive guards, and bounded buffering.
+technical/user dictionaries, Russian inflection recognition, false-positive
+guards, and bounded buffering.
 Live app compatibility results are recorded in
 [Docs/TEST_REPORT.md](Docs/TEST_REPORT.md).
 
@@ -101,12 +104,11 @@ the exact trade-off.
 
 ## Licenses
 
-Code: MIT. Bundled frequency data: CC BY-SA 4.0. See
-[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Code: MIT. Bundled frequency data: CC BY-SA 4.0. Bundled Russian Hunspell
+dictionary: BSD-3-Clause. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Roadmap
 
-- larger optional BSD Hunspell morphology layer;
 - per-app confidence profiles;
 - signed/notarized community releases;
 - opt-in tiny local model for only low-confidence ambiguous cases, never the
