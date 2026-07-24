@@ -35,6 +35,7 @@ ecnfyjdb      → установи
 - automatic input-source switching after a correction;
 - Chromium/Electron compatibility with conditional clipboard restoration;
 - no network code, telemetry, ads, accounts, or subscriptions;
+- switchable System, English, and Russian interface without a restart;
 - native Apple Silicon build with a Swift test suite.
 
 ## Requirements
@@ -71,15 +72,17 @@ open dist/KanningemSwitcher.app
 
 ## First launch
 
-1. Open the keyboard icon in the menu bar and choose **Настройки** (Settings).
-2. In **Разрешения macOS** (macOS permissions), request Accessibility, Input
-   Monitoring, and Event Posting.
+1. Open the keyboard icon in the menu bar and choose **Settings…**. The
+   interface follows macOS by default; use **Interface language** in the menu
+   or settings window to select English or Russian immediately.
+2. In **macOS permissions**, request Accessibility, Input Monitoring, and Event
+   Posting.
 3. If macOS opens a file picker, select
    `/Applications/KanningemSwitcher.app`.
 4. Enable `KanningemSwitcher` in **System Settings → Privacy & Security →
    Accessibility** and **Input Monitoring**.
 5. Relaunch the app if macOS requests it. The status should become green and
-   display **Автокоррекция активна** (Autocorrection is active).
+   display **Autocorrection is active**.
 
 These permissions are powerful. Read [Privacy](PRIVACY.md) and
 [Security](SECURITY.md), inspect the source, and exclude sensitive apps whose
@@ -96,6 +99,8 @@ target input source for the next word.
 - Add project names and specialist terms to the user dictionary.
 - Add a bundle identifier to exclude an application completely.
 - Raise the confidence threshold if corrections are too aggressive.
+- Select **System**, **English**, or **Russian** from the menu-bar panel or the
+  settings header. The choice is applied immediately and remembered.
 
 ## Verified compatibility
 

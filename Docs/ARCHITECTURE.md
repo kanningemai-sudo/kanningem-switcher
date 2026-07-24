@@ -32,13 +32,23 @@ documented CGEvent Tap
 - Focus safety: reads Accessibility control metadata, never its value.
 - Text state: only the current word; no sentence or document history.
 - Persistent state: explicit user words, exclusions, threshold, and an integer
-  correction count.
+  correction count, plus the selected interface-language mode.
 - Compatibility paste: transient corrected word only; full clipboard snapshot
   is restored after 0.5 seconds unless the user copied newer content.
 - Network: absent.
 - Third-party data: two attributed CC BY-SA frequency subsets and an
   attributed BSD-3-Clause Russian Hunspell dictionary in an isolated Swift
   resource bundle.
+
+## Interface localization
+
+`SwitcherLocalization` is independent of the event-tap and scoring engine. It
+contains typed string keys, English and Russian text, structured diagnostic
+messages, and the `System / English / Russian` selection model. The explicit
+selection is stored in `UserDefaults`; System mode resolves from the preferred
+macOS language and falls back to English. SwiftUI observes the selected mode,
+so the settings window, menu-bar panel, runtime status, and diagnostics change
+without relaunching the app.
 
 ## Scoring
 
