@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Kanningem secure-field test</title>
+    <style>
+      body {
+        font: 16px system-ui;
+        margin: 48px;
+        max-width: 560px;
+      }
+
+      input {
+        box-sizing: border-box;
+        font: inherit;
+        padding: 10px;
+        width: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Secure-field test</h1>
+    <label>
+      Test password
+      <input
+        id="password"
+        type="password"
+        autocomplete="new-password"
+        autofocus
+      >
+    </label>
+    <p id="result" role="status">Waiting for test input</p>
+    <script>
+      const password = document.querySelector("#password");
+      const result = document.querySelector("#result");
+
+      password.addEventListener("input", () => {
+        if (password.value.length < 7) {
+          result.textContent = "Typing";
+        } else if (password.value === "ghbdtn ") {
+          result.textContent = "UNCHANGED";
+        } else {
+          result.textContent = "MODIFIED";
+        }
+      });
+    </script>
+  </body>
+</html>
