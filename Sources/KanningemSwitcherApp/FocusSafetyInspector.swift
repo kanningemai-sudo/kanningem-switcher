@@ -2,37 +2,39 @@ import AppKit
 import ApplicationServices
 import Carbon
 import Foundation
+import SwitcherCore
 
 final class FocusSafetyInspector {
-  private let sensitiveTerms = [
-    "password", "passcode", "pin", "one-time", "verification code", "otp",
-    "пароль", "пин", "код подтверждения", "одноразовый код",
-  ]
+  private let policy = FocusSafetyPolicy()
 
   func isFocusedElementProtected(
+    processIdentifier: pid_t,
     allowUnavailableWhenSecureInputIsOff: Bool = false
   ) -> Bool {
-    let systemWide = AXUIElementCreateSystemWide()
-    AXUIElementSetMessagingTimeout(systemWide, 0.05)
+    let secureEventInputEnabled = IsSecureEventInputEnabled()
+
+    let application = AXUIElementCreateApplication(processIdentifier)
+    AXUIElementSetMessagingTimeout(application, 0.1)
     var focusedValue: CFTypeRef?
     let result = AXUIElementCopyAttributeValue(
-      systemWide,
+      application,
       kAXFocusedUIElementAttribute as CFString,
       &focusedValue
     )
     guard result == .success, let focusedValue else {
-      // Fail closed unless a reviewed app does not expose focused elements.
-      return !allowUnavailableWhenSecureInputIsOff
-        || IsSecureEventInputEnabled()
+      return policy.isProtected(
+        secureEventInputEnabled: secureEventInputEnabled,
+        focusedElementAvailable: false,
+        secureTextField: false,
+        metadata: "",
+        allowUnavailableWhenSecureInputIsOff:
+          allowUnavailableWhenSecureInputIsOff
+      )
     }
 
     let focusedElement = unsafeBitCast(focusedValue, to: AXUIElement.self)
-    AXUIElementSetMessagingTimeout(focusedElement, 0.05)
+    AXUIElementSetMessagingTimeout(focusedElement, 0.1)
     let subrole = stringAttribute(focusedElement, kAXSubroleAttribute as CFString)
-    if subrole == (kAXSecureTextFieldSubrole as String) {
-      return true
-    }
-
     let attributes: [CFString] = [
       kAXTitleAttribute as CFString,
       kAXDescriptionAttribute as CFString,
@@ -47,7 +49,14 @@ final class FocusSafetyInspector {
       .joined(separator: " ")
       .lowercased()
 
-    return sensitiveTerms.contains { metadata.contains($0) }
+    return policy.isProtected(
+      secureEventInputEnabled: secureEventInputEnabled,
+      focusedElementAvailable: true,
+      secureTextField: subrole == (kAXSecureTextFieldSubrole as String),
+      metadata: metadata,
+      allowUnavailableWhenSecureInputIsOff:
+        allowUnavailableWhenSecureInputIsOff
+    )
   }
 
   private func stringAttribute(
@@ -71,6 +80,7 @@ final class FocusSafetyMonitor {
   private let lock = NSLock()
   private var protected = true
   private var inspectedBundleIdentifier: String?
+  private var inspectedProcessIdentifier: pid_t?
   private var timer: DispatchSourceTimer?
 
   init(inspector: FocusSafetyInspector = FocusSafetyInspector()) {
@@ -91,19 +101,28 @@ final class FocusSafetyMonitor {
       guard let self else {
         return
       }
-      let bundleIdentifier =
-        NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+      guard let application = NSWorkspace.shared.frontmostApplication else {
+        self.store(
+          protected: true,
+          bundleIdentifier: nil,
+          processIdentifier: nil
+        )
+        return
+      }
+      let bundleIdentifier = application.bundleIdentifier
       let allowUnavailable =
         bundleIdentifier.map(
           Self.accessibilityUnavailableFallbackBundleIDs.contains
         ) ?? false
       let nextValue = self.inspector.isFocusedElementProtected(
+        processIdentifier: application.processIdentifier,
         allowUnavailableWhenSecureInputIsOff: allowUnavailable
       )
-      self.lock.lock()
-      self.protected = nextValue
-      self.inspectedBundleIdentifier = bundleIdentifier
-      self.lock.unlock()
+      self.store(
+        protected: nextValue,
+        bundleIdentifier: bundleIdentifier,
+        processIdentifier: application.processIdentifier
+      )
     }
     self.timer = timer
     timer.resume()
@@ -119,19 +138,37 @@ final class FocusSafetyMonitor {
     lock.lock()
     protected = true
     inspectedBundleIdentifier = nil
+    inspectedProcessIdentifier = nil
     lock.unlock()
   }
 
-  func isProtected(for bundleIdentifier: String) -> Bool {
+  func isProtected(
+    for bundleIdentifier: String,
+    processIdentifier: pid_t
+  ) -> Bool {
     lock.lock()
     defer { lock.unlock() }
-    return protected || inspectedBundleIdentifier != bundleIdentifier
+    return protected
+      || inspectedBundleIdentifier != bundleIdentifier
+      || inspectedProcessIdentifier != processIdentifier
   }
 
   func isProtected() -> Bool {
     lock.lock()
     defer { lock.unlock() }
     return protected
+  }
+
+  private func store(
+    protected: Bool,
+    bundleIdentifier: String?,
+    processIdentifier: pid_t?
+  ) {
+    lock.lock()
+    self.protected = protected
+    inspectedBundleIdentifier = bundleIdentifier
+    inspectedProcessIdentifier = processIdentifier
+    lock.unlock()
   }
 
   private static let accessibilityUnavailableFallbackBundleIDs: Set<String> = [

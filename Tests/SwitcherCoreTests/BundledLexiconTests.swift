@@ -15,6 +15,28 @@ struct BundledLexiconTests {
     #expect(engine.decision(for: "сщву")?.replacement == "code")
   }
 
+  @Test func bundledDataCorrectsClaudeRegressionSentence() throws {
+    let lexicon = try FrequencyLexicon.bundled()
+    let engine = CorrectionEngine(lexicon: lexicon)
+    let mapper = KeyboardLayoutMapper()
+    let words = [
+      ("gjxtve", "почему"),
+      ("nen", "тут"),
+      ("yt", "не"),
+      ("hf,jnftn", "работает"),
+      ("fdnjrjhhtrwbz", "автокоррекция"),
+    ]
+
+    for (wrongLayout, expected) in words {
+      #expect(mapper.convert(wrongLayout, from: .english) == expected)
+      #expect(lexicon.score(expected, language: .russian, userWords: []).recognized)
+      #expect(engine.decision(for: wrongLayout)?.replacement == expected)
+    }
+
+    #expect(mapper.convert("hf,jntn", from: .english) == "работет")
+    #expect(engine.decision(for: "hf,jntn") == nil)
+  }
+
   @Test func bundledTechnicalWordsAreProtected() throws {
     let engine = CorrectionEngine(lexicon: try FrequencyLexicon.bundled())
 

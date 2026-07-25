@@ -14,6 +14,15 @@ All notable project changes are recorded here. Dates use `YYYY-MM-DD`.
   diagnostics, errors, onboarding, settings, and menu commands;
 - localization completeness and dynamic-message tests.
 
+### Fixed
+
+- Claude Desktop 1.24012.9 compatibility by inspecting the focused element
+  through the active application process instead of the unreliable global
+  Accessibility focus;
+- Russian letters typed on punctuation-shaped English keys, such as `б` in
+  `hf,jnftn → работает`;
+- preservation of genuine trailing punctuation during a layout correction.
+
 ## 2026-07-24
 
 ### Added

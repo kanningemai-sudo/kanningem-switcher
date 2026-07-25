@@ -57,4 +57,11 @@ struct CorrectionEngineTests {
     let engine = CorrectionEngine(lexicon: lexicon)
     #expect(engine.decision(for: "qzxqzx") == nil)
   }
+
+  @Test func preservesTrailingPunctuationAndMapsInternalLetterKeys() {
+    let engine = CorrectionEngine(lexicon: lexicon)
+
+    #expect(engine.decision(for: "ghbdtn,")?.replacement == "привет,")
+    #expect(engine.decision(for: "hello,") == nil)
+  }
 }

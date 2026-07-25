@@ -174,8 +174,11 @@ final class EventTapController {
     }
     physicalEvents += 1
 
+    let frontmostApplication = NSWorkspace.shared.frontmostApplication
     let bundleIdentifier =
-      NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "unknown"
+      frontmostApplication?.bundleIdentifier ?? "unknown"
+    let processIdentifier =
+      frontmostApplication?.processIdentifier ?? 0
     if bundleIdentifier != lastBundleIdentifier {
       wordBuffer.reset()
       lastBundleIdentifier = bundleIdentifier
@@ -186,7 +189,10 @@ final class EventTapController {
       wordBuffer.reset()
       return Unmanaged.passUnretained(event)
     }
-    if focusMonitor.isProtected(for: bundleIdentifier) {
+    if focusMonitor.isProtected(
+      for: bundleIdentifier,
+      processIdentifier: processIdentifier
+    ) {
       protectedEvents += 1
       wordBuffer.reset()
       return Unmanaged.passUnretained(event)
