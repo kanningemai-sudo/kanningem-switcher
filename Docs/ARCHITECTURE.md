@@ -29,7 +29,9 @@ documented CGEvent Tap
 ## Trust boundaries
 
 - Event Tap: only documented CoreGraphics APIs.
-- Focus safety: reads Accessibility control metadata, never its value.
+- Focus safety: reads the active process's focused Accessibility control
+  metadata, never its value. Process-scoped lookup avoids Electron's
+  unreliable global focus while retaining fail-closed behavior.
 - Text state: only the current word; no sentence or document history.
 - Persistent state: explicit user words, exclusions, threshold, and an integer
   correction count, plus the selected interface-language mode.
@@ -57,6 +59,10 @@ Russian morphology dictionary, the technical vocabulary, or the user
 dictionary. Correct technical/user words are never changed. A recognized
 original raises the required advantage to limit false positives. The threshold
 is user-adjustable.
+
+Punctuation-shaped keys that represent letters in the opposite layout remain
+inside the bounded word candidate. A direct whole-word decision wins; only
+when it fails may recognized trailing punctuation be separated and preserved.
 
 ## Russian morphology
 

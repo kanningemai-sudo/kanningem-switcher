@@ -15,8 +15,22 @@ func describe(
   return "\(attribute)=\(rendered.debugDescription) status=\(result.rawValue)"
 }
 
-guard let frontmost = NSWorkspace.shared.frontmostApplication else {
-  print("frontmost application unavailable")
+let requestedBundleIdentifier = CommandLine.arguments.dropFirst().first
+let timeout =
+  CommandLine.arguments.dropFirst(2).first
+  .flatMap(Double.init)
+  .map { $0 / 1_000 } ?? 1
+let frontmost: NSRunningApplication?
+if let requestedBundleIdentifier {
+  frontmost =
+    NSRunningApplication.runningApplications(
+      withBundleIdentifier: requestedBundleIdentifier
+    ).first
+} else {
+  frontmost = NSWorkspace.shared.frontmostApplication
+}
+guard let frontmost else {
+  print("application unavailable")
   exit(1)
 }
 print(
@@ -25,7 +39,7 @@ print(
 print("secureEventInput=\(IsSecureEventInputEnabled())")
 
 let application = AXUIElementCreateApplication(frontmost.processIdentifier)
-AXUIElementSetMessagingTimeout(application, 1)
+AXUIElementSetMessagingTimeout(application, Float(timeout))
 var focusedValue: CFTypeRef?
 let result = AXUIElementCopyAttributeValue(
   application,
@@ -38,7 +52,7 @@ guard result == .success, let focusedValue else {
 }
 
 let focusedElement = unsafeBitCast(focusedValue, to: AXUIElement.self)
-AXUIElementSetMessagingTimeout(focusedElement, 1)
+AXUIElementSetMessagingTimeout(focusedElement, Float(timeout))
 let attributes: [CFString] = [
   kAXRoleAttribute as CFString,
   kAXSubroleAttribute as CFString,

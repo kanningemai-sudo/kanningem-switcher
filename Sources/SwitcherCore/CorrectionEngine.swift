@@ -23,6 +23,39 @@ public final class CorrectionEngine: @unchecked Sendable {
     for original: String,
     userWords: Set<String> = []
   ) -> CorrectionDecision? {
+    if let directDecision = directDecision(
+      for: original,
+      userWords: userWords
+    ) {
+      return directDecision
+    }
+
+    let split = original.splitTrailingLayoutPunctuation()
+    guard
+      !split.suffix.isEmpty,
+      let coreDecision = directDecision(
+        for: split.core,
+        userWords: userWords
+      )
+    else {
+      return nil
+    }
+
+    return CorrectionDecision(
+      original: original,
+      replacement: coreDecision.replacement + split.suffix,
+      sourceLanguage: coreDecision.sourceLanguage,
+      targetLanguage: coreDecision.targetLanguage,
+      originalScore: coreDecision.originalScore,
+      candidateScore: coreDecision.candidateScore,
+      reason: coreDecision.reason + "; trailing punctuation preserved"
+    )
+  }
+
+  private func directDecision(
+    for original: String,
+    userWords: Set<String>
+  ) -> CorrectionDecision? {
     guard original.count >= minimumWordLength else {
       return nil
     }
@@ -80,5 +113,20 @@ public final class CorrectionEngine: @unchecked Sendable {
       candidateScore: candidateScore.score,
       reason: reason
     )
+  }
+}
+
+extension String {
+  fileprivate func splitTrailingLayoutPunctuation() -> (core: String, suffix: String) {
+    var core = self
+    var suffix = ""
+
+    while let last = core.last,
+      KeyboardLayoutMapper.layoutLetterPunctuation.contains(last)
+    {
+      core.removeLast()
+      suffix.insert(last, at: suffix.startIndex)
+    }
+    return (core, suffix)
   }
 }

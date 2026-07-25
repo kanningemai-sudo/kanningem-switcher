@@ -65,10 +65,14 @@ public struct KeyboardLayoutMapper: Sendable {
       CharacterSet.letters.contains($0)
         || CharacterSet.decimalDigits.contains($0)
         || allowedJoiners.contains(character)
+        || layoutLetterPunctuation.contains(character)
     }
   }
 
   private static let allowedJoiners: Set<Character> = ["-", "_", "'", "’"]
+  static let layoutLetterPunctuation: Set<Character> = [
+    "`", "~", "[", "{", "]", "}", ";", ":", "'", "\"", ",", "<", ".", ">",
+  ]
 
   private static func isCyrillic(_ scalar: UnicodeScalar) -> Bool {
     switch scalar.value {

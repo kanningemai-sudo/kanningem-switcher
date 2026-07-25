@@ -30,4 +30,12 @@ struct WordBufferTests {
     #expect(!appended)
     #expect(buffer.value.isEmpty)
   }
+
+  @Test func buffersPunctuationKeysThatRepresentLettersInTheOtherLayout() {
+    var buffer = WordBuffer()
+    let appended = buffer.append("hf,jnftn")
+
+    #expect(appended)
+    #expect(buffer.value == "hf,jnftn")
+  }
 }

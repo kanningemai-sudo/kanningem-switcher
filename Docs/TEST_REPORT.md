@@ -6,7 +6,8 @@ Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 
 ## Automated verification
 
-- Swift core and localization suites: 25 tests in 6 suites, passing.
+- Swift core, focus-safety, and localization suites: 32 tests in 7 suites,
+  passing.
 - Required mappings: `ghbdtn → привет`, `руддщ → hello`,
   `Штзге → Input`, `Ыщгксу → Source`.
 - AI/development mappings: `пзе → gpt`, `сдфгву → claude`,
@@ -27,7 +28,7 @@ Environment: Apple Silicon, macOS 26.5.2, Xcode 26.2, Swift 6.2.3.
 - Localization completeness: every typed string key is non-empty in English
   and Russian; dynamic status, error, delivery, and diagnostic messages are
   covered.
-- Installed build: version 0.2.0 (build 2) at
+- Installed build: version 0.2.1 (build 3) at
   `/Applications/KanningemSwitcher.app`, 4.8 MB, launches.
 
 ## UI smoke test
@@ -79,7 +80,12 @@ Additional live checks:
 - the installed app is a 4.8 MB thin arm64 build, Apple Development signed,
   and passes strict deep signature verification;
 - no network sockets were open for the running process.
+- Claude Desktop 1.24012.9 exposes its composer as a normal `AXTextArea`;
+  process-scoped focus lookup succeeds with a 100 ms bound while Secure Event
+  Input remains off;
+- regression coverage includes the screenshot sentence
+  `gjxtve nen yt hf,jnftn fdnjrjhhtrwbz` and punctuation-shaped layout keys.
 
 Observed runtime footprint after loading the full Russian morphology layer was
-approximately 145 MB RSS in the latest 0.2.0 smoke run. No local model is
+approximately 140 MB RSS in the latest 0.2.1 smoke run. No local model is
 bundled or loaded.
